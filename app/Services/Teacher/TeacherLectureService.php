@@ -42,7 +42,7 @@ class TeacherLectureService
         return $this->unifiedResponse(true, 'Lecture ended.', $lecture);
     }
 
-    // Live list (Polling أو WebSocket لاحقًا)
+    // Live list 
     public function liveAttendance(int $lectureId, $teacher)
     {
         $lecture = Lecture::find($lectureId);

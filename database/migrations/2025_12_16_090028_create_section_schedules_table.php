@@ -14,14 +14,13 @@ return new class extends Migration {
             $table->foreignId('course_id')->constrained()->cascadeOnDelete();
             $table->foreignId('instructor_id')->constrained('users')->cascadeOnDelete();
 
-            $table->unsignedTinyInteger('day_of_week'); // 0=Sun ... 4=Thu (حسب ما بدك)
+            $table->unsignedTinyInteger('day_of_week');
             $table->time('start_time');
             $table->unsignedSmallInteger('duration_minutes')->default(120);
             $table->boolean('is_active')->default(true);
 
             $table->timestamps();
 
-            // هذا يمنع تكرار نفس السطر تماماً، لكن التعارض الحقيقي نعالجه بالـ Service
             $table->unique(['section_id','course_id','instructor_id','day_of_week','start_time'], 'schedule_unique_row');
         });
     }

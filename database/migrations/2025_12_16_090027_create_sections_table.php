@@ -9,9 +9,9 @@ return new class extends Migration {
     {
         Schema::create('sections', function (Blueprint $table) {
             $table->id();
-            $table->string('name');            // مثل: Section A
-            $table->string('semester');        // مثل: Fall
-            $table->unsignedSmallInteger('year'); // 2025
+            $table->string('name');
+            $table->string('semester');
+            $table->unsignedSmallInteger('year');
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });

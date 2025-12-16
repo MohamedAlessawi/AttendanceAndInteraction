@@ -26,7 +26,6 @@ class LectureGenerationService
         foreach ($schedules as $slot) {
             $lectureDate = $startOfNextWeek->copy()->addDays($slot->day_of_week);
 
-            // نتأكد أنه ضمن Sun..Thu
             if ($lectureDate->lt($startOfNextWeek) || $lectureDate->gt($endOfNextWeek)) {
                 continue;
             }

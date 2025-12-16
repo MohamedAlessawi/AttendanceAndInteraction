@@ -82,7 +82,6 @@ class SectionScheduleService
         $teacher = $this->userRepo->findByIdAndRole($newInstructor, 'teacher');
         if (!$teacher) return $this->unifiedResponse(false, 'Instructor must have teacher role.', [], [], 422);
 
-        // منع التعارض (نتجاهل slot الحالي)
         if ($this->hasConflict($newInstructor, $newDay, $newStart, $newDuration, $slot->id)) {
             return $this->unifiedResponse(false, 'Schedule conflict for instructor.', [], ['conflict' => true], 409);
         }

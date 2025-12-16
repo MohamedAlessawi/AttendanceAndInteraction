@@ -20,10 +20,8 @@ class TeacherLectureController extends Controller
 
     public function end($id)
     {
-        // أنهى المحاضرة
         $endRes = $this->teacherService->end((int)$id, request()->user());
 
-        // finalize الحضور بعدها (بنفس الطلب)
         $this->attendanceService->finalizeLectureAttendance((int)$id);
 
         return $endRes;

@@ -37,7 +37,6 @@ class CourseAssignmentService
                 'is_active' => 'sometimes|boolean',
             ])->validate();
 
-            // instructor لازم يكون teacher
             $teacher = $this->userRepo->findByIdAndRole($validated['instructor_id'], 'teacher');
             if (!$teacher) {
                 return $this->unifiedResponse(false, 'Instructor must have teacher role.', [], [
@@ -47,7 +46,6 @@ class CourseAssignmentService
 
             $duration = $validated['duration_minutes'] ?? 120;
 
-            // تحقق يوم الدوام Sun-Thu
             $first = Carbon::parse($validated['first_starts_at']);
             if (!$this->isAllowedTeachingDay($first)) {
                 return $this->unifiedResponse(false, 'First lecture must be between Sunday and Thursday.', [], [
@@ -55,7 +53,6 @@ class CourseAssignmentService
                 ], 422);
             }
 
-            // ✅ Duplicate check قبل DB
             $exists = CourseAssignment::where('section_id', $validated['section_id'])
                 ->where('course_id', $validated['course_id'])
                 ->where('instructor_id', $validated['instructor_id'])
@@ -69,7 +66,6 @@ class CourseAssignmentService
                 ], 409);
             }
 
-            // تعارض الأستاذ على كامل السلسلة
             $conflict = $this->seriesHasTeacherConflict(
                 $validated['instructor_id'],
                 $first,
@@ -83,7 +79,6 @@ class CourseAssignmentService
                 ], 409);
             }
 
-            // Create + generate داخل Transaction
             $assignment = DB::transaction(function () use ($validated, $duration, $first) {
 
                 $assignment = $this->repo->create([
@@ -106,7 +101,6 @@ class CourseAssignmentService
             ], [], 201);
 
         } catch (UniqueConstraintViolationException $e) {
-            // Safety net لأي duplicate constraint
             return $this->unifiedResponse(false, 'Duplicate assignment (unique constraint).', [], [
                 'duplicate' => true
             ], 409);
@@ -144,7 +138,6 @@ class CourseAssignmentService
         }
     }
 
-    // بدون تعقيد: update فقط is_active
     public function update($request, int $id)
     {
         try {
@@ -157,7 +150,6 @@ class CourseAssignmentService
                 'is_active' => 'required|boolean',
             ])->validate();
 
-            // منع تعطيل إذا في محاضرة running
             $hasRunning = Lecture::where('assignment_id', $a->id)
                 ->where('status', 'running')
                 ->exists();
@@ -187,7 +179,6 @@ class CourseAssignmentService
                 return $this->unifiedResponse(false, 'Assignment not found.', [], [], 404);
             }
 
-            // منع الحذف إذا في محاضرات running/ended
             $hasNonScheduled = Lecture::where('assignment_id', $a->id)
                 ->whereIn('status', ['running', 'ended'])
                 ->exists();
@@ -198,7 +189,6 @@ class CourseAssignmentService
                 ], 409);
             }
 
-            // احذف محاضراته scheduled قبل حذف assignment
             Lecture::where('assignment_id', $a->id)->delete();
 
             $this->repo->delete($a);
@@ -220,7 +210,6 @@ class CourseAssignmentService
         for ($i = 0; $i < $total; $i++) {
             $currentStart = $startsAt->copy()->addWeeks($i);
 
-            // Sun..Thu فقط
             if (!$this->isAllowedTeachingDay($currentStart)) {
                 continue;
             }

@@ -7,6 +7,19 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\TwoFactorController;
 
+use App\Http\Controllers\Admin\CourseController;
+use App\Http\Controllers\Admin\SectionController;
+use App\Http\Controllers\Admin\EnrollmentController;
+use App\Http\Controllers\Admin\SectionScheduleController;
+use App\Http\Controllers\Admin\LectureController;
+
+use App\Http\Controllers\Student\StudentAttendanceController;
+use App\Http\Controllers\Teacher\TeacherLectureController;
+
+use App\Http\Controllers\Student\StudentLectureController;
+use App\Http\Controllers\Teacher\TeacherLectureScheduleController;
+
+use App\Http\Controllers\Admin\CourseAssignmentController;
 
 
 /*
@@ -55,12 +68,6 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
 });
 
 
-use App\Http\Controllers\Admin\CourseController;
-use App\Http\Controllers\Admin\SectionController;
-use App\Http\Controllers\Admin\EnrollmentController;
-use App\Http\Controllers\Admin\SectionScheduleController;
-use App\Http\Controllers\Admin\LectureController;
-
 Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
 
     // Courses CRUD
@@ -96,8 +103,6 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::post('lectures/generate-next-week', [LectureController::class, 'generateNextWeek']);
 });
 
-use App\Http\Controllers\Student\StudentAttendanceController;
-use App\Http\Controllers\Teacher\TeacherLectureController;
 
 // Student
 Route::middleware(['auth:sanctum','role:student'])->prefix('student')->group(function () {
@@ -111,8 +116,7 @@ Route::middleware(['auth:sanctum','role:teacher'])->prefix('teacher')->group(fun
     Route::post('lectures/{id}/end', [TeacherLectureController::class, 'end']);
     Route::get('lectures/{id}/attendance-live', [TeacherLectureController::class, 'live']);
 });
-use App\Http\Controllers\Student\StudentLectureController;
-use App\Http\Controllers\Teacher\TeacherLectureScheduleController;
+
 
 // Student lectures
 Route::middleware(['auth:sanctum','role:student'])->prefix('student')->group(function () {
@@ -126,7 +130,6 @@ Route::middleware(['auth:sanctum','role:teacher'])->prefix('teacher')->group(fun
     Route::get('lectures/today', [TeacherLectureScheduleController::class, 'today']);
 });
 
-use App\Http\Controllers\Admin\CourseAssignmentController;
 
 Route::middleware(['auth:sanctum','role:admin'])->prefix('admin')->group(function () {
     Route::post('assignments', [CourseAssignmentController::class, 'store']);

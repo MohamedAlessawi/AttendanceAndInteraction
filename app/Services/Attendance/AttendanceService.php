@@ -15,7 +15,6 @@ class AttendanceService
 {
     use ApiResponseTrait;
 
-    // الطالب يطلب token (10 دقائق)
     public function issueToken($request, $user)
     {
         $validated = Validator::make($request->all(), [
@@ -24,13 +23,11 @@ class AttendanceService
 
         $lecture = Lecture::find($validated['lecture_id']);
 
-        // تحقق الوقت
         $now = Carbon::now();
         if ($now->lt($lecture->starts_at) || $now->gt($lecture->ends_at)) {
             return $this->unifiedResponse(false, 'You can only attend during lecture time.', [], [], 403);
         }
 
-        // تحقق أن الطالب ضمن الشعبة
         $isEnrolled = Enrollment::where('section_id', $lecture->section_id)
             ->where('student_id', $user->id)
             ->exists();
@@ -62,7 +59,6 @@ class AttendanceService
             'token' => 'required|string',
         ])->validate();
 
-        // فك التوكن
         try {
             $payload = json_decode(Crypt::decryptString($validated['token']), true);
         } catch (\Throwable $e) {
@@ -82,7 +78,6 @@ class AttendanceService
             return $this->unifiedResponse(false, 'Token expired. Please refresh token.', [], ['expired' => true], 401);
         }
 
-        // وقت المحاضرة
         if ($now->lt($lecture->starts_at) || $now->gt($lecture->ends_at)) {
             return $this->unifiedResponse(false, 'Lecture time ended or not started.', [], [], 403);
         }
@@ -91,18 +86,17 @@ class AttendanceService
         $hb = AttendanceHeartbeat::updateOrCreate(
             ['lecture_id' => $lecture->id, 'student_id' => $user->id],
             [
-                'joined_at' => $now, // أول مرة رح تتسجل، لاحقاً تتحدث
+                'joined_at' => $now,
                 'last_seen_at' => $now
             ]
         );
 
-        // Update final attendance row (مؤقتًا)
         Attendance::updateOrCreate(
             ['lecture_id' => $lecture->id, 'student_id' => $user->id],
             [
                 'checked_in_at' => $hb->joined_at,
                 'last_seen_at' => $now,
-                'status' => 'present', // النهائي بنحسب عند finalize
+                'status' => 'present',
             ]
         );
 
@@ -112,7 +106,6 @@ class AttendanceService
         ], [], 200);
     }
 
-    // finalize عند إنهاء المحاضرة: يحسب حاضر/متأخر/غائب/ترك
     public function finalizeLectureAttendance(int $lectureId)
     {
         $lecture = Lecture::find($lectureId);
@@ -120,8 +113,8 @@ class AttendanceService
 
         $students = Enrollment::where('section_id', $lecture->section_id)->pluck('student_id')->toArray();
 
-        $lateAfterMinutes = 10;      // بعد 10 دقائق يعتبر late
-        $inactiveAfterMinutes = 10;  // إذا آخر ظهور أقدم من 10 دقائق => left
+        $lateAfterMinutes = 10;
+        $inactiveAfterMinutes = 10;
 
         $now = Carbon::now();
         $finalized = 0;

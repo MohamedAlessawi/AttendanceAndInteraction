@@ -20,12 +20,11 @@ return new class extends Migration {
 
             $table->enum('status', ['scheduled','running','ended','cancelled'])->default('scheduled');
 
-            $table->unsignedSmallInteger('lecture_no')->nullable(); // إذا بدكم ترقيم محاضرات
+            $table->unsignedSmallInteger('lecture_no')->nullable(); 
             $table->dateTime('ended_at')->nullable();
 
             $table->timestamps();
 
-            // منع تكرار إنشاء نفس محاضرة بنفس الوقت لنفس الشعبة والمادة
             $table->unique(['section_id','course_id','scheduled_date','starts_at'], 'lecture_unique');
         });
     }
