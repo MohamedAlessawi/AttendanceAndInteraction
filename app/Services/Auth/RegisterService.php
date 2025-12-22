@@ -52,15 +52,15 @@ class RegisterService
             // $user = User::create($userData);
 
 
-            if ($user->role === 'teacher') {
-                TeacherProfile::create([
-                    'user_id' => $user->id,
-                ]);
-            } elseif ($user->role === 'student') {
-                StudentProfile::create([
-                    'user_id' => $user->id,
-                ]);
-            }
+            // if ($user->role === 'teacher') {
+            //     TeacherProfile::create([
+            //         'user_id' => $user->id,
+            //     ]);
+            // } elseif ($user->role === 'student') {
+            //     StudentProfile::create([
+            //         'user_id' => $user->id,
+            //     ]);
+            // }
 
             $code = Str::random(6);
             UserVerify::create([

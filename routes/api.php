@@ -138,3 +138,47 @@ Route::middleware(['auth:sanctum','role:admin'])->prefix('admin')->group(functio
     Route::put('assignments/{id}', [CourseAssignmentController::class, 'update']);
     Route::delete('assignments/{id}', [CourseAssignmentController::class, 'destroy']);
 });
+
+use App\Http\Controllers\Teacher\LectureQuestionController;
+use App\Http\Controllers\Student\LectureQuestionAnswerController;
+use App\Http\Controllers\Teacher\LectureInteractionReportController;
+
+// Teacher Interaction
+Route::middleware(['auth:sanctum','role:teacher'])->prefix('teacher')->group(function () {
+    Route::post('questions', [LectureQuestionController::class,'store']);               // create question
+    Route::get('lectures/{lectureId}/questions', [LectureQuestionController::class,'index']); // list questions
+    Route::post('questions/publish', [LectureQuestionController::class,'publish']);     // publish => creates publication
+    Route::post('publications/{id}/close', [LectureQuestionController::class,'close']); // close publication
+
+    Route::get('lectures/{lectureId}/interaction-report', [LectureInteractionReportController::class,'show']);
+});
+
+// Student Interaction
+Route::middleware(['auth:sanctum','role:student'])->prefix('student')->group(function () {
+    Route::get('lectures/{lectureId}/active-questions', [LectureQuestionAnswerController::class,'active']);
+    Route::post('answers', [LectureQuestionAnswerController::class,'answer']);
+});
+
+use App\Http\Controllers\Teacher\LectureChatController as TeacherChatController;
+use App\Http\Controllers\Student\LectureChatController as StudentChatController;
+
+Route::middleware(['auth:sanctum','role:teacher'])->prefix('teacher')->group(function () {
+    Route::get('lectures/{lectureId}/chat', [TeacherChatController::class,'index']);
+    Route::post('lectures/{lectureId}/chat', [TeacherChatController::class,'send']);
+});
+
+Route::middleware(['auth:sanctum','role:student'])->prefix('student')->group(function () {
+    Route::get('lectures/{lectureId}/chat', [StudentChatController::class,'index']);
+    Route::post('lectures/{lectureId}/chat', [StudentChatController::class,'send']);
+});
+
+
+Route::get('debug-time', function () {
+    return response()->json([
+        'app_timezone' => config('app.timezone'),
+        'php_now' => date('Y-m-d H:i:s'),
+        'carbon_now' => now()->toDateTimeString(),
+        'db_now' => \DB::selectOne("SELECT NOW() as now")->now,
+        'db_tz' => \DB::selectOne("SELECT @@session.time_zone as tz")->tz,
+    ]);
+});

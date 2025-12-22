@@ -3,9 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\SerializesLocalDates;
+
 
 class CourseAssignment extends Model
 {
+    use SerializesLocalDates;
+
     protected $fillable = [
         'section_id','course_id','instructor_id',
         'first_starts_at','duration_minutes','total_lectures','is_active'

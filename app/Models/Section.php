@@ -3,9 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\SerializesLocalDates;
+
 
 class Section extends Model
 {
+    use SerializesLocalDates;
+
     protected $fillable = ['name','semester','year','is_active'];
 
     public function schedules()

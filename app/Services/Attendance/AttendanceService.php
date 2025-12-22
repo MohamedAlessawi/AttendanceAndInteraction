@@ -91,6 +91,9 @@ class AttendanceService
             ]
         );
 
+        event(new \App\Events\LiveAttendanceUpdated($hb));
+
+
         Attendance::updateOrCreate(
             ['lecture_id' => $lecture->id, 'student_id' => $user->id],
             [

@@ -15,13 +15,17 @@ class Kernel extends ConsoleKernel
         \App\Console\Commands\DeleteExpiredTokens::class,
     ];
 
-
-    protected function schedule(Schedule $schedule): void
+    protected function schedule(\Illuminate\Console\Scheduling\Schedule $schedule)
     {
-
-        $schedule->command('tokens:delete-expired')->daily();
-
+        $schedule->command('lectures:send-reminders')->everyMinute();
     }
+
+    // protected function schedule(Schedule $schedule): void
+    // {
+
+    //     $schedule->command('tokens:delete-expired')->daily();
+
+    // }
 
     /**
      * Register the commands for the application.

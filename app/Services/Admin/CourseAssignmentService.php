@@ -239,7 +239,8 @@ class CourseAssignmentService
     private function isAllowedTeachingDay(Carbon $dt): bool
     {
         // 0=Sunday ... 6=Saturday
-        return in_array($dt->dayOfWeek, [0, 1, 2, 3, 4], true); // Sun..Thu
+        // return in_array($dt->dayOfWeek, [0, 1, 2, 3, 4], true); // Sun..Thu
+        return true ;
     }
 
     private function seriesHasTeacherConflict(int $teacherId, Carbon $firstStartsAt, int $duration, int $totalLectures): bool
