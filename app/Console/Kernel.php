@@ -13,10 +13,13 @@ class Kernel extends ConsoleKernel
 
      protected $commands = [
         \App\Console\Commands\DeleteExpiredTokens::class,
+        \App\Console\Commands\AutoUpdateLecturesStatus::class,
+
     ];
 
     protected function schedule(\Illuminate\Console\Scheduling\Schedule $schedule)
     {
+        $schedule->command('lectures:auto-update-status')->everyMinute();
         $schedule->command('lectures:send-reminders')->everyMinute();
     }
 

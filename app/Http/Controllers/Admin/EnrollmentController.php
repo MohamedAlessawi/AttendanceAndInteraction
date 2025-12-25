@@ -15,4 +15,6 @@ class EnrollmentController extends Controller
     public function show($id) { return $this->service->show((int)$id); }
     public function listBySection($sectionId) { return $this->service->listBySection((int)$sectionId); }
     public function destroy($id) { return $this->service->destroy((int)$id); }
+    public function bulkStore(Request $request) { return $this->service->bulkStore($request); }
+
 }

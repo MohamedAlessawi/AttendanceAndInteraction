@@ -39,9 +39,9 @@ class LoginLogoutService
             Log::error('Invalid credentials for user: ' . $validated['login']);
             return $this->unifiedResponse(false, 'Invalid credentials.', [], [], 401);
         }
-    //    if (!$user->is_active) {
-    //        return $this->unifiedResponse(false, 'Your account is deactivated. Please contact support.', [], [], 403);
-    //    }
+       if (!$user->is_active) {
+           return $this->unifiedResponse(false, 'Your account is deactivated. Please contact support.', [], [], 403);
+       }
 
         // if (!$user->email_verified_at) {
         //     Log::error('Email not verified for user: ' . $user->id);

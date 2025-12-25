@@ -58,5 +58,43 @@ class EnrollmentService
 
         return $this->unifiedResponse(true, 'Enrollment deleted.', []);
     }
+    
+    public function bulkStore($request)
+    {
+        $v = Validator::make($request->all(),[
+            'section_id' => 'required|integer|exists:sections,id',
+            'student_ids' => 'required|array|min:1',
+            'student_ids.*' => 'integer|distinct|exists:users,id',
+        ])->validate();
+
+        $results = [
+            'added' => [],
+            'already_enrolled' => [],
+            'not_student_role' => [],
+        ];
+
+        foreach($v['student_ids'] as $studentId){
+            $student = $this->userRepo->findByIdAndRole($studentId,'student');
+            if(!$student){
+                $results['not_student_role'][] = $studentId;
+                continue;
+            }
+
+            $exists = \App\Models\Enrollment::where('section_id',$v['section_id'])
+                ->where('student_id',$studentId)
+                ->exists();
+
+            if($exists){
+                $results['already_enrolled'][] = $studentId;
+                continue;
+            }
+
+            $en = $this->repo->create($v['section_id'],$studentId);
+            $results['added'][] = $en;
+        }
+
+        return $this->unifiedResponse(true,'Bulk enrollment done.', $results, [], 200);
+    }
+
 }
 

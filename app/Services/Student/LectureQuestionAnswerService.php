@@ -6,6 +6,8 @@ use App\Traits\ApiResponseTrait;
 use App\Repositories\QuestionPublicationRepository;
 use App\Repositories\QuestionAnswerRepository;
 use App\Models\Enrollment;
+use App\Models\Lecture;
+use App\Models\Attendance;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Validator;
 use Throwable;
@@ -22,6 +24,38 @@ class LectureQuestionAnswerService
     public function activePublications($lectureId, $student)
     {
         try{
+            $lecture = Lecture::find($lectureId);
+            if(!$lecture) return $this->unifiedResponse(false,'Lecture not found.',[],[],404);
+
+            // لازم المحاضرة running
+            if($lecture->status !== 'running'){
+                return $this->unifiedResponse(false,'Lecture is not running.',[],[],403);
+            }
+
+            // لازم enrolled
+            $enrolled = Enrollment::where('student_id',$student->id)
+                ->where('section_id',$lecture->section_id)
+                ->exists();
+
+            if(!$enrolled){
+                return $this->unifiedResponse(false,'Not enrolled in this lecture section.',[],[],403);
+            }
+
+            // لازم حاضر فعلياً
+            $att = Attendance::where('lecture_id',$lectureId)
+                ->where('student_id',$student->id)
+                ->first();
+
+            if(!$att || in_array($att->status,['absent'],true)){
+                return $this->unifiedResponse(false,'You must be attending the lecture to view questions.',[],[],403);
+            }
+
+            // (اختياري) كمان نطلب آخر ظهور قريب
+            // $inactiveAfter = 10;
+            // if($att->last_seen_at && Carbon::parse($att->last_seen_at)->lt(now()->subMinutes($inactiveAfter))){
+            //     return $this->unifiedResponse(false,'You are not active in the lecture.',[],[],403);
+            // }
+
             $pubs = \App\Models\QuestionPublication::with('question.options')
                 ->where('lecture_id',$lectureId)
                 ->where('status','published')
@@ -33,6 +67,21 @@ class LectureQuestionAnswerService
             return $this->unifiedResponse(false,'Something went wrong.',[],['exception'=>$e->getMessage()],500);
         }
     }
+
+    // public function activePublications($lectureId, $student)
+    // {
+    //     try{
+    //         $pubs = \App\Models\QuestionPublication::with('question.options')
+    //             ->where('lecture_id',$lectureId)
+    //             ->where('status','published')
+    //             ->orderByDesc('id')
+    //             ->get();
+
+    //         return $this->unifiedResponse(true,'Active questions.', $pubs);
+    //     }catch(Throwable $e){
+    //         return $this->unifiedResponse(false,'Something went wrong.',[],['exception'=>$e->getMessage()],500);
+    //     }
+    // }
 
     public function answer($request, $student)
     {
@@ -61,6 +110,21 @@ class LectureQuestionAnswerService
             }
 
             $q = $pub->question;
+
+            $lecture = $pub->lecture;
+
+            if($lecture->status !== 'running'){
+                return $this->unifiedResponse(false,'Lecture is not running.',[],[],403);
+            }
+
+            $att = \App\Models\Attendance::where('lecture_id',$lecture->id)
+                ->where('student_id',$student->id)
+                ->first();
+
+            if(!$att || $att->status === 'absent'){
+                return $this->unifiedResponse(false,'You must be attending the lecture to answer.',[],[],403);
+            }
+
 
             // validate per type
             if(in_array($q->type,['mcq','true_false'], true)){
