@@ -13,5 +13,10 @@ class VerifyCsrfToken extends Middleware
      */
     protected $except = [
         'api/register',
+          'api/*',
+            'login',
+            'logout',
+            'sanctum/csrf-cookie',
+             'broadcasting/*',
     ];
 }
